@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#137a45">
+  <title>BMU GROCERY</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">🛒</span><div><b>BMU GROCERY</b><small>Fresh groceries, delivered simply</small></div></div>
+    <button id="logoutBtn" class="ghost hidden">Logout</button>
+  </header>
+  <main>
+    <section class="hero">
+      <div><span class="tag">YOUR LOCAL GROCERY MARKET</span><h1>Fresh choices.<br><em>Every day.</em></h1>
+      <p>Apne aas-paas ke grocery sellers se shopping karein.</p></div>
+      <div class="heroIcon">🥬</div>
+    </section>
+
+    <section id="authPanel" class="panel">
+      <h2>Welcome to BMU GROCERY</h2>
+      <p class="muted">Account banayein ya sign in karein.</p>
+      <div class="tabs"><button id="loginTab" class="tab active">Login</button><button id="signupTab" class="tab">Sign up</button></div>
+      <form id="authForm">
+        <label>Email<input id="email" type="email" required placeholder="name@example.com"></label>
+        <label>Password<input id="password" type="password" minlength="6" required placeholder="Kam se kam 6 characters"></label>
+        <button class="primary" type="submit" id="authSubmit">Login</button>
+      </form>
+      <p id="authMsg" class="message" aria-live="polite"></p>
+    </section>
+
+    <section id="appPanel" class="hidden">
+      <div class="welcome"><div><span class="muted">Namaste 👋</span><h2 id="userEmail">Customer</h2></div><span class="status">ONLINE</span></div>
+      <div class="grid2">
+        <section class="panel"><h3>🛍️ Products</h3><p class="muted">Available products yahan dikhenge.</p><div id="products" class="products"><p class="muted">Products load ho rahe hain...</p></div></section>
+        <section class="panel"><h3>🏪 Seller registration</h3><p class="muted">Apni shop BMU GROCERY par register karne ke liye request bhejein.</p>
+          <form id="sellerForm"><label>Shop name<input id="shopName" required maxlength="80" placeholder="Aapki shop ka naam"></label><label>Phone number<input id="shopPhone" required inputmode="tel" maxlength="15" placeholder="Mobile number"></label><label>City / Area<input id="shopArea" required maxlength="100" placeholder="Aapka area"></label><button class="primary" type="submit">Seller request bhejein</button></form>
+          <p id="sellerMsg" class="message" aria-live="polite"></p>
+        </section>
+      </div>
+      <section class="panel"><h3>📦 Your account</h3><p id="accountInfo" class="muted">Aapka account Firebase se connected hai.</p></section>
+    </section>
+    <footer>BMU GROCERY • Demo build</footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
