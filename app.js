@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, collection, addDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, setDoc, collection, addDoc, getDocs, getDoc, updateDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
@@ -49,9 +49,69 @@ onAuthStateChanged(auth, async user => {
   if (user) {
     $("userEmail").textContent = user.email || "BMU GROCERY customer";
     $("accountInfo").textContent = `Login successful: ${user.email}. Account Firebase Authentication se connected hai.`;
+    try {
+      const userSnap = await getDoc(doc(db, "users", user.uid));
+      const isAdmin = userSnap.exists() && userSnap.data().role === "admin";
+      $("adminPanel").classList.toggle("hidden", !isAdmin);
+      if (isAdmin) await loadSellerApplications();
+    } catch (err) {
+      $("adminPanel").classList.add("hidden");
+      console.error("Admin role check failed:", err);
+    }
     await loadProducts();
+  } else {
+    $("adminPanel").classList.add("hidden");
   }
 });
+
+async function loadSellerApplications() {
+  const target = $("sellerApplications");
+  target.replaceChildren();
+  try {
+    const snap = await getDocs(collection(db, "sellerApplications"));
+    let pending = 0, approved = 0;
+    if (snap.empty) {
+      target.textContent = "Abhi koi seller request nahi aayi hai.";
+    }
+    snap.forEach(item => {
+      const data = item.data();
+      if (data.status === "approved") approved++;
+      if (data.status === "pending") pending++;
+      const card = document.createElement("div");
+      card.className = "product sellerRequest";
+      const info = document.createElement("div");
+      const name = document.createElement("b");
+      name.textContent = data.shopName || "Seller shop";
+      const detail = document.createElement("small");
+      detail.textContent = `${data.email || ""} • ${data.phone || ""} • ${data.area || ""} • ${data.status || "pending"}`;
+      info.append(name, detail);
+      card.append(info);
+      if (data.status === "pending") {
+        const btn = document.createElement("button");
+        btn.className = "primary approveBtn";
+        btn.textContent = "Approve";
+        btn.onclick = async () => {
+          btn.disabled = true;
+          try {
+            await updateDoc(doc(db, "sellerApplications", item.id), { status: "approved" });
+            await setDoc(doc(db, "users", data.uid), { role: "seller" }, { merge: true });
+            $("adminMsg").textContent = `${data.shopName || "Seller"} approve ho gaya.`;
+            await loadSellerApplications();
+          } catch (err) {
+            btn.disabled = false;
+            $("adminMsg").textContent = "Approve nahi hua. Firestore Rules check karein.";
+          }
+        };
+        card.append(btn);
+      }
+      target.append(card);
+    });
+    $("pendingCount").textContent = pending;
+    $("approvedCount").textContent = approved;
+  } catch (err) {
+    target.textContent = "Seller requests load nahi hui. Firestore Rules check karein.";
+  }
+}
 
 $("sellerForm").addEventListener("submit", async e => {
   e.preventDefault();
