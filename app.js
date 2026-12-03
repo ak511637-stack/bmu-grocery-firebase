@@ -42,31 +42,45 @@ $("authForm").addEventListener("submit", async e => {
 });
 $("logoutBtn").onclick = () => signOut(auth);
 
+
 onAuthStateChanged(auth, async user => {
   $("authPanel").classList.toggle("hidden", !!user);
   $("appPanel").classList.toggle("hidden", !user);
   $("logoutBtn").classList.toggle("hidden", !user);
+
   if (user) {
     $("userEmail").textContent = user.email || "BMU GROCERY customer";
-    $("accountInfo").textContent = `Login successful: ${user.email}. Account Firebase Authentication se connected hai.`;
+    $("accountInfo").textContent =
+      `Login successful: ${user.email}.`;
+
     try {
       const userSnap = await getDoc(doc(db, "users", user.uid));
-      const isAdmin = userSnap.exists() && userSnap.data().role === "admin";
-      $("accountInfo").textContent += " | Role: " + (userSnap.data()?.role || "missing");
+
+      const role = userSnap.exists()
+        ? userSnap.data().role
+        : "missing";
+
+      $("accountInfo").textContent += " | Role: " + role;
+
+      const isAdmin = role === "admin";
       $("adminPanel").classList.toggle("hidden", !isAdmin);
-      if (isAdmin) await loadSellerApplications();
+
+      if (isAdmin) {
+        await loadSellerApplications();
+      }
     } catch (err) {
-  $("adminPanel").classList.add("hidden");
-  $("accountInfo").textContent =
-    "Admin Error: " + (err.code || err.message);
-  console.error("Admin role check failed:", err);
-});
+      $("adminPanel").classList.add("hidden");
+      $("accountInfo").textContent =
+        "Admin Error: " + (err.code || err.message);
+      console.error("Admin role check failed:", err);
     }
+
     await loadProducts();
   } else {
     $("adminPanel").classList.add("hidden");
   }
 });
+
 
 async function loadSellerApplications() {
   const target = $("sellerApplications");
