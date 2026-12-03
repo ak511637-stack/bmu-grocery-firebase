@@ -55,8 +55,11 @@ onAuthStateChanged(auth, async user => {
       $("adminPanel").classList.toggle("hidden", !isAdmin);
       if (isAdmin) await loadSellerApplications();
     } catch (err) {
-      $("adminPanel").classList.add("hidden");
-      console.error("Admin role check failed:", err);
+  $("adminPanel").classList.add("hidden");
+  $("accountInfo").textContent =
+    "Admin Error: " + (err.code || err.message);
+  console.error("Admin role check failed:", err);
+});
     }
     await loadProducts();
   } else {
