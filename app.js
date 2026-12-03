@@ -52,6 +52,7 @@ onAuthStateChanged(auth, async user => {
     try {
       const userSnap = await getDoc(doc(db, "users", user.uid));
       const isAdmin = userSnap.exists() && userSnap.data().role === "admin";
+      $("accountInfo").textContent += " | Role: " + (userSnap.data()?.role || "missing");
       $("adminPanel").classList.toggle("hidden", !isAdmin);
       if (isAdmin) await loadSellerApplications();
     } catch (err) {
