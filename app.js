@@ -111,7 +111,7 @@ onAuthStateChanged(auth, async user => {
     $("accountInfo").textContent =
       "Login successful: " + user.email + " | Role: " + (role || "missing");
 
-    const isAdmin = role === "admin";
+    const isAdmin = String(role || "").trim().toLowerCase() === "admin";
 
     $("adminPanel").classList.toggle("hidden", !isAdmin);
 
